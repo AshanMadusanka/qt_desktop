@@ -1,0 +1,28 @@
+{
+    "TARGET_DEVICE": "192.168.8.176",
+
+    "TARGET_USER": "hydronect",
+
+    "TARGET_QT_LIB_FOLDER": "/usr/local/qt6/lib",
+
+    "DEBUG_PORT": "12345",
+
+    "SYS_ROOT": "/home/ashan/rpi-sysroot",
+
+    "CMD_LINE_ARGUMENTS": "",
+
+    "DESKTOP_QT_PREFIX": "/usr",
+
+    "DESKTOP_QT_LIB_FOLDER": "/usr/lib/x86_64-linux-gnu",
+
+    "DESKTOP_QT_PLUGIN_PATH": "/usr/lib/x86_64-linux-gnu/qt6/plugins",
+
+    "cmake.buildDirectory": "${workspaceFolder}/build/vscode-rpi-debug",
+    "cmake.configureSettings": {
+        "CMAKE_TOOLCHAIN_FILE": "/home/ashan/qt6-rpi/pi/lib/cmake/Qt6/qt.toolchain.cmake",
+        "CMAKE_PREFIX_PATH": "/home/ashan/qt6-rpi/pi",
+        "CMAKE_INSTALL_PREFIX": "/home/hydronect/qt-apps/${workspaceFolderBasename}",
+        "CMAKE_BUILD_TYPE": "Debug"
+    },
+    "cmake.generator": "Ninja"
+}

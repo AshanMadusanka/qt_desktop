@@ -1,0 +1,101 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Configure",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-S",
+                "${workspaceFolder}",
+                "-B",
+                "${workspaceFolder}/build/vscode-rpi-debug",
+                "-G",
+                "Ninja",
+                "-DCMAKE_TOOLCHAIN_FILE=/home/ashan/qt6-rpi/pi/lib/cmake/Qt6/qt.toolchain.cmake",
+                "-DCMAKE_PREFIX_PATH=/home/ashan/qt6-rpi/pi",
+                "-DCMAKE_INSTALL_PREFIX=/home/hydronect/qt-apps/${workspaceFolderBasename}",
+                "-DCMAKE_BUILD_TYPE=Debug"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build/vscode-rpi-debug"
+            ],
+            "dependsOn": "Configure",
+            "group": "build",
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Configure Desktop",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-S",
+                "${workspaceFolder}",
+                "-B",
+                "${workspaceFolder}/build/vscode-desktop-system-debug",
+                "-G",
+                "Ninja",
+                "-DCMAKE_PREFIX_PATH=${config:DESKTOP_QT_PREFIX}",
+                "-DCMAKE_BUILD_TYPE=Debug"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Desktop",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build/vscode-desktop-system-debug"
+            ],
+            "dependsOn": "Configure Desktop",
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Run on Desktop",
+            "type": "shell",
+            "command": "QT_PLUGIN_PATH=${config:DESKTOP_QT_PLUGIN_PATH} LD_LIBRARY_PATH=${config:DESKTOP_QT_LIB_FOLDER}:\\$LD_LIBRARY_PATH ${workspaceFolder}/build/vscode-desktop-system-debug/app${workspaceFolderBasename}",
+            "dependsOn": "Build Desktop",
+            "problemMatcher": []
+        },
+        {
+            "label": "Deploy to Raspberry Pi",
+            "type": "shell",
+            "command": "ssh ${config:TARGET_USER}@${config:TARGET_DEVICE} \"mkdir -p /home/${config:TARGET_USER}/qt-apps/${workspaceFolderBasename}/bin\" && rsync -avz --progress ${workspaceFolder}/build/vscode-rpi-debug/app${workspaceFolderBasename} ${config:TARGET_USER}@${config:TARGET_DEVICE}:/home/${config:TARGET_USER}/qt-apps/${workspaceFolderBasename}/bin/",
+            "dependsOn": "Build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Run on Raspberry Pi",
+            "type": "shell",
+            "command": "ssh ${config:TARGET_USER}@${config:TARGET_DEVICE} \"cd /home/${config:TARGET_USER}/qt-apps/${workspaceFolderBasename}/bin && chmod +x app${workspaceFolderBasename} && DISPLAY=:0 LD_LIBRARY_PATH=${config:TARGET_QT_LIB_FOLDER}:\\$LD_LIBRARY_PATH ./app${workspaceFolderBasename}\"",
+            "dependsOn": "Deploy to Raspberry Pi",
+            "problemMatcher": []
+        },
+        {
+            "label": "Start GDB Server",
+            "type": "shell",
+            "command": "ssh ${config:TARGET_USER}@${config:TARGET_DEVICE} \"pkill -f 'gdbserver.*app${workspaceFolderBasename}' || true; cd /home/${config:TARGET_USER}/qt-apps/${workspaceFolderBasename}/bin && chmod +x app${workspaceFolderBasename} && DISPLAY=:0 LD_LIBRARY_PATH=${config:TARGET_QT_LIB_FOLDER}:\\$LD_LIBRARY_PATH gdbserver :${config:DEBUG_PORT} ./app${workspaceFolderBasename} ${config:CMD_LINE_ARGUMENTS}\"",
+            "dependsOn": "Deploy to Raspberry Pi",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^(.*)$",
+                    "message": 1
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "Listening on port ${config:DEBUG_PORT}"
+                }
+            }
+        }
+    ]
+}
